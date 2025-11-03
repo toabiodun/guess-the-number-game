@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess the Number!</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        
+        .game-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 300px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .number-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #4a4a4a;
+            margin: 20px 0;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .input-container {
+            margin: 20px 0;
+        }
+        
+        input {
+            width: 80px;
+            padding: 8px;
+            font-size: 16px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        .new-game-btn {
+            background-color: #008CBA;
+        }
+        
+        .new-game-btn:hover {
+            background-color: #007B9A;
+        }
+        
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 20px;
+        }
+        
+        .attempts {
+            margin-top: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Guess the Number!</h1>
+        <div class="number-display" id="numberDisplay">100</div>
+        <button id="startBtn">Start</button>
+        
+        <div class="input-container" id="inputContainer" style="display: none;">
+            <input type="number" id="guessInput" min="1" max="100" placeholder="Number">
+            <button id="guessBtn">Guess</button>
+        </div>
+        
+        <button id="newGameBtn" class="new-game-btn">New Game</button>
+        
+        <div class="message" id="message"></div>
+        <div class="attempts" id="attempts">Attempts: 0</div>
+    </div>
+
+    <script>
+        let secretNumber;
+        let attempts;
+        let gameStarted = false;
+        
+        const numberDisplay = document.getElementById('numberDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const inputContainer = document.getElementById('inputContainer');
+        const guessInput = document.getElementById('guessInput');
+        const guessBtn = document.getElementById('guessBtn');
+        const newGameBtn = document.getElementById('newGameBtn');
+        const message = document.getElementById('message');
+        const attemptsDisplay = document.getElementById('attempts');
+        
+        function startGame() {
+            secretNumber = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            gameStarted = true;
+            
+            numberDisplay.textContent = '?';
+            message.textContent = '';
+            attemptsDisplay.textContent = 'Attempts: 0';
+            
+            startBtn.style.display = 'none';
+            inputContainer.style.display = 'block';
+            guessInput.focus();
+        }
+        
+        function checkGuess() {
+            if (!gameStarted) return;
+            
+            const userGuess = parseInt(guessInput.value);
+            
+            if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
+                message.textContent = 'Please enter a number between 1 and 100!';
+                guessInput.value = '';
+                guessInput.focus();
+                return;
+            }
+            
+            attempts++;
+            attemptsDisplay.textContent = `Attempts: ${attempts}`;
+            
+            if (userGuess === secretNumber) {
+                message.textContent = `Congratulations! You guessed the number ${secretNumber} in ${attempts} attempts!`;
+                numberDisplay.textContent = secretNumber;
+                inputContainer.style.display = 'none';
+                gameStarted = false;
+            } else if (userGuess < secretNumber) {
+                message.textContent = 'The secret number is higher!';
+                guessInput.value = '';
+                guessInput.focus();
+            } else {
+                message.textContent = 'The secret number is lower!';
+                guessInput.value = '';
+                guessInput.focus();
+            }
+        }
+        
+        function newGame() {
+            gameStarted = false;
+            numberDisplay.textContent = '100';
+            message.textContent = '';
+            attemptsDisplay.textContent = 'Attempts: 0';
+            inputContainer.style.display = 'none';
+            startBtn.style.display = 'inline-block';
+        }
+        
+        startBtn.addEventListener('click', startGame);
+        guessBtn.addEventListener('click', checkGuess);
+        newGameBtn.addEventListener('click', newGame);
+        
+        guessInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkGuess();
+            }
+        });
+    </script>
+</body>
+</html>
